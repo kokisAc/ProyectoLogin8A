@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Usuario</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .card { border-radius: 15px; border: none; }
+        .card-header { border-radius: 15px 15px 0 0 !important; }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-4">
+                <div class="card shadow">
+                    <div class="card-header bg-success text-white text-center">
+                        <h4 class="mb-0">Crear Cuenta</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <form id="formRegistro">
+                            <div class="mb-3">
+                                <label class="form-label">Nombre de Usuario</label>
+                                <input type="text" id="usuario" class="form-control" placeholder="Ej: oscar_acosta" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Contraseña</label>
+                                <input type="password" id="password" class="form-control" placeholder="mínimo 6 caracteres" required>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">Registrarme</button>
+                        </form>
+                        
+                        <div id="mensaje" class="mt-3 text-center" style="display: none;"></div>
+                        
+                        <div class="text-center mt-3">
+                            <a href="login.html" class="text-decoration-none text-muted small">¿Ya tienes cuenta? Inicia sesión</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const formRegistro = document.getElementById('formRegistro');
+        const mensajeDiv = document.getElementById('mensaje');
+
+        formRegistro.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Capturamos los datos
+            const usuario = document.getElementById('usuario').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            // Preparamos el objeto enviando 'invitado' directamente
+            const datos = {
+                usuario: usuario,
+                password: password,
+                rol: 'invitado' 
+            };
+
+            try {
+                const respuesta = await fetch('/api/registrar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(datos)
+                });
+
+                const resultado = await respuesta.json();
+
+                if (respuesta.ok) {
+                    mensajeDiv.style.display = 'block';
+                    mensajeDiv.className = 'alert alert-success';
+                    mensajeDiv.textContent = '¡Usuario registrado con éxito! Redirigiendo...';
+                    
+                    // Limpiar formulario y redirigir
+                    formRegistro.reset();
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                } else {
+                    mensajeDiv.style.display = 'block';
+                    mensajeDiv.className = 'alert alert-danger';
+                    mensajeDiv.textContent = resultado.error || 'Error al registrar usuario';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                mensajeDiv.style.display = 'block';
+                mensajeDiv.className = 'alert alert-danger';
+                mensajeDiv.textContent = 'Error de conexión con el servidor';
+            }
+        });
+    </script>
+</body>
+</html>
